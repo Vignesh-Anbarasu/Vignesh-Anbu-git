@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Boot — Core Concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=DM+Mono:wght@300;400;500&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#0a0a0a;--white:#f5f4f0;--gray:#888;--dim:#2a2a2a;--border:rgba(245,244,240,0.08)}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'DM Mono',monospace;font-weight:300;line-height:1.7}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-thumb{background:#444}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.2rem 5vw;
+  border-bottom:1px solid var(--border);
+  background:rgba(10,10,10,0.95);
+  backdrop-filter:blur(10px);
+}
+.nav-logo{font-family:'Shippori Mincho',serif;font-size:1rem;letter-spacing:0.05em}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:0.65rem;letter-spacing:0.2em;color:var(--gray);text-decoration:none;text-transform:uppercase;transition:color 0.3s}
+.nav-links a:hover{color:var(--white)}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;padding:0 5vw;
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-family:'Shippori Mincho',serif;font-size:clamp(6rem,15vw,16rem);
+  color:transparent;-webkit-text-stroke:1px rgba(245,244,240,0.04);
+  user-select:none;white-space:nowrap;pointer-events:none;
+}
+.hero-label{font-size:0.65rem;letter-spacing:0.4em;color:var(--gray);margin-bottom:1.5rem;font-family:'Noto Sans JP',sans-serif}
+.hero h1{
+  font-family:'Shippori Mincho',serif;
+  font-size:clamp(2.5rem,7vw,7rem);
+  font-weight:700;letter-spacing:-0.04em;line-height:0.95;
+  margin-bottom:2rem;
+}
+.hero h1 span{color:var(--gray);font-weight:400}
+.hero-desc{max-width:500px;font-size:0.8rem;color:var(--gray);line-height:2;margin-bottom:2.5rem}
+.hero-chips{display:flex;flex-wrap:wrap;gap:0.5rem}
+.chip{
+  font-size:0.6rem;letter-spacing:0.12em;
+  padding:0.3rem 0.8rem;
+  border:1px solid rgba(245,244,240,0.15);
+  color:rgba(245,244,240,0.5);
+}
+
+/* CONCEPT SECTIONS */
+.concept{
+  padding:8vh 5vw;
+  border-bottom:1px solid var(--border);
+  display:grid;grid-template-columns:280px 1fr;gap:6rem;align-items:start;
+}
+.concept:nth-child(even){background:rgba(245,244,240,0.01)}
+.concept-meta{}
+.concept-num{font-size:0.6rem;letter-spacing:0.3em;color:rgba(245,244,240,0.2);display:block;margin-bottom:0.8rem}
+.concept-meta h2{
+  font-family:'Shippori Mincho',serif;
+  font-size:clamp(1.5rem,2.5vw,2.5rem);
+  font-weight:600;letter-spacing:-0.02em;line-height:1.1;
+  margin-bottom:1rem;
+}
+.concept-tag{
+  display:inline-block;font-size:0.55rem;letter-spacing:0.15em;
+  padding:0.2rem 0.6rem;border:1px solid rgba(245,244,240,0.12);
+  color:var(--gray);margin-top:0.5rem;
+}
+.concept-body{}
+.concept-body p{font-size:0.82rem;color:rgba(245,244,240,0.7);line-height:2;margin-bottom:1.5rem}
+.concept-body strong{color:var(--white);font-weight:500}
+
+/* Code block */
+.code-block{
+  background:rgba(245,244,240,0.03);
+  border:1px solid rgba(245,244,240,0.08);
+  border-left:2px solid rgba(245,244,240,0.2);
+  padding:1.5rem 2rem;
+  margin:1.5rem 0;
+  overflow-x:auto;
+}
+.code-block pre{
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  line-height:1.9;color:rgba(245,244,240,0.6);
+  white-space:pre;
+}
+.code-label{
+  font-size:0.55rem;letter-spacing:0.2em;color:rgba(245,244,240,0.2);
+  margin-bottom:0.8rem;display:block;text-transform:uppercase;
+}
+.kw{color:#a8c7fa}   /* keyword - blue */
+.an{color:#c792ea}   /* annotation - purple */
+.st{color:#c3e88d}   /* string - green */
+.cm{color:#546e7a}   /* comment - muted */
+.cl{color:#ffcb6b}   /* class name - amber */
+.mt{color:#80cbc4}   /* method - teal */
+
+/* Flow diagram */
+.flow{
+  display:flex;align-items:center;flex-wrap:wrap;gap:0;
+  margin:2rem 0;
+}
+.flow-box{
+  padding:0.6rem 1.2rem;
+  border:1px solid rgba(245,244,240,0.12);
+  font-size:0.65rem;letter-spacing:0.1em;
+  color:rgba(245,244,240,0.6);
+  background:rgba(245,244,240,0.02);
+  white-space:nowrap;
+}
+.flow-arrow{
+  padding:0 0.5rem;color:rgba(245,244,240,0.2);
+  font-size:0.8rem;
+}
+
+/* Key points */
+.points{margin:1.5rem 0;display:flex;flex-direction:column;gap:0.8rem}
+.point{
+  display:flex;gap:1rem;align-items:flex-start;
+  font-size:0.78rem;color:rgba(245,244,240,0.65);line-height:1.7;
+}
+.point-dot{
+  width:4px;height:4px;border-radius:50%;
+  background:rgba(245,244,240,0.3);
+  flex-shrink:0;margin-top:0.55rem;
+}
+
+/* Table */
+.compare-table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:0.72rem}
+.compare-table th{
+  text-align:left;padding:0.8rem 1rem;
+  border-bottom:1px solid rgba(245,244,240,0.1);
+  font-size:0.6rem;letter-spacing:0.2em;color:var(--gray);font-weight:400;
+}
+.compare-table td{
+  padding:0.8rem 1rem;
+  border-bottom:1px solid rgba(245,244,240,0.05);
+  color:rgba(245,244,240,0.65);vertical-align:top;
+}
+.compare-table td:first-child{color:var(--white);font-weight:400}
+
+/* FOOTER */
+footer{
+  padding:4rem 5vw;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:0.62rem;letter-spacing:0.15em;color:var(--gray);
+  flex-wrap:wrap;gap:1rem;
+}
+footer a{color:rgba(245,244,240,0.4);text-decoration:none}
+footer a:hover{color:var(--white)}
+
+/* Fade in */
+.fade{opacity:0;transform:translateY(20px);transition:opacity 0.7s ease,transform 0.7s ease}
+.fade.in{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  .concept{grid-template-columns:1fr;gap:2rem}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Spring Boot · Concepts</span>
+  <ul class="nav-links">
+    <li><a href="#beans">Beans</a></li>
+    <li><a href="#di">Injection</a></li>
+    <li><a href="#servlet">Servlet</a></li>
+    <li><a href="#filter">Security Filter</a></li>
+    <li><a href="#micro">Microservices</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">Spring</div>
+  <p class="hero-label">Educational Reference · Vignesh Anbarasu</p>
+  <h1>Spring Boot<br><span>Core Concepts</span></h1>
+  <p class="hero-desc">A personal reference guide covering the fundamental building blocks of Spring Boot — from IoC container to microservice architecture.</p>
+  <div class="hero-chips">
+    <span class="chip">Beans & IoC</span>
+    <span class="chip">Dependency Injection</span>
+    <span class="chip">Servlet Lifecycle</span>
+    <span class="chip">Security Filter Chain</span>
+    <span class="chip">Microservices</span>
+  </div>
+</section>
+
+<!-- 01 BEANS -->
+<section class="concept fade" id="beans">
+  <div class="concept-meta">
+    <span class="concept-num">01</span>
+    <h2>Spring<br>Beans</h2>
+    <span class="concept-tag">IoC Container</span>
+  </div>
+  <div class="concept-body">
+    <p>A <strong>Bean</strong> is any object managed by the Spring IoC (Inversion of Control) container. Spring creates, wires, and destroys beans automatically throughout the application lifecycle.</p>
+
+    <div class="points">
+      <div class="point"><div class="point-dot"></div>Beans are defined using <strong>@Component, @Service, @Repository, @Controller</strong> or @Bean inside @Configuration class</div>
+      <div class="point"><div class="point-dot"></div>The IoC container holds all beans in an <strong>ApplicationContext</strong> — it's like a big registry</div>
+      <div class="point"><div class="point-dot"></div>Default scope is <strong>Singleton</strong> — one instance per container. Other scopes: Prototype, Request, Session</div>
+      <div class="point"><div class="point-dot"></div>Lifecycle: <strong>Instantiate → Populate Properties → @PostConstruct → Ready → @PreDestroy → Destroy</strong></div>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">Bean Definition Example</span>
+      <pre><span class="an">@Service</span>                          <span class="cm">// marks class as a Spring Bean</span>
+<span class="kw">public class</span> <span class="cl">UserService</span> {
+
+    <span class="an">@PostConstruct</span>
+    <span class="kw">public void</span> <span class="mt">init</span>() {
+        <span class="cm">// runs after bean is created</span>
+    }
+
+    <span class="an">@PreDestroy</span>
+    <span class="kw">public void</span> <span class="mt">cleanup</span>() {
+        <span class="cm">// runs before bean is destroyed</span>
+    }
+}</pre>
+    </div>
+
+    <table class="compare-table">
+      <tr><th>Annotation</th><th>Layer</th><th>Purpose</th></tr>
+      <tr><td>@Component</td><td>Any</td><td>Generic Spring bean</td></tr>
+      <tr><td>@Service</td><td>Business Logic</td><td>Service layer bean</td></tr>
+      <tr><td>@Repository</td><td>Data Access</td><td>DAO bean + exception translation</td></tr>
+      <tr><td>@Controller</td><td>Web</td><td>MVC controller bean</td></tr>
+      <tr><td>@RestController</td><td>Web</td><td>@Controller + @ResponseBody</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 02 DEPENDENCY INJECTION -->
+<section class="concept fade" id="di">
+  <div class="concept-meta">
+    <span class="concept-num">02</span>
+    <h2>Dependency<br>Injection</h2>
+    <span class="concept-tag">DI · IoC</span>
+  </div>
+  <div class="concept-body">
+    <p><strong>Dependency Injection</strong> means Spring automatically provides (injects) the objects a class needs, instead of the class creating them itself. This makes code loosely coupled and easily testable.</p>
+
+    <p>There are 3 types of injection in Spring:</p>
+
+    <div class="code-block">
+      <span class="code-label">1. Constructor Injection (Recommended)</span>
+      <pre><span class="an">@Service</span>
+<span class="kw">public class</span> <span class="cl">OrderService</span> {
+
+    <span class="kw">private final</span> <span class="cl">UserRepository</span> userRepo;
+
+    <span class="cm">// Spring injects UserRepository automatically</span>
+    <span class="kw">public</span> <span class="mt">OrderService</span>(<span class="cl">UserRepository</span> userRepo) {
+        <span class="kw">this</span>.userRepo = userRepo;
+    }
+}</pre>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">2. Field Injection (Common but less preferred)</span>
+      <pre><span class="an">@Service</span>
+<span class="kw">public class</span> <span class="cl">OrderService</span> {
+
+    <span class="an">@Autowired</span>              <span class="cm">// Spring injects here</span>
+    <span class="kw">private</span> <span class="cl">UserRepository</span> userRepo;
+}</pre>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">3. Setter Injection</span>
+      <pre><span class="an">@Service</span>
+<span class="kw">public class</span> <span class="cl">OrderService</span> {
+
+    <span class="kw">private</span> <span class="cl">UserRepository</span> userRepo;
+
+    <span class="an">@Autowired</span>
+    <span class="kw">public void</span> <span class="mt">setUserRepo</span>(<span class="cl">UserRepository</span> userRepo) {
+        <span class="kw">this</span>.userRepo = userRepo;
+    }
+}</pre>
+    </div>
+
+    <div class="points">
+      <div class="point"><div class="point-dot"></div><strong>@Autowired</strong> — tells Spring to inject a matching bean by type</div>
+      <div class="point"><div class="point-dot"></div><strong>@Qualifier("name")</strong> — use when multiple beans of same type exist</div>
+      <div class="point"><div class="point-dot"></div><strong>@Primary</strong> — marks one bean as the default when multiple exist</div>
+      <div class="point"><div class="point-dot"></div>Constructor injection is preferred — makes dependencies explicit and supports immutability</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 SERVLET -->
+<section class="concept fade" id="servlet">
+  <div class="concept-meta">
+    <span class="concept-num">03</span>
+    <h2>Servlet &<br>DispatcherServlet</h2>
+    <span class="concept-tag">HTTP · Web Layer</span>
+  </div>
+  <div class="concept-body">
+    <p>A <strong>Servlet</strong> is a Java class that handles HTTP requests and responses. Spring Boot uses an embedded Tomcat server with a <strong>DispatcherServlet</strong> as the front controller that routes all requests to the right controller.</p>
+
+    <div class="flow">
+      <div class="flow-box">HTTP Request</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Tomcat</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">DispatcherServlet</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">HandlerMapping</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">@Controller</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Response</div>
+    </div>
+
+    <div class="points">
+      <div class="point"><div class="point-dot"></div><strong>DispatcherServlet</strong> — the single entry point for all web requests in Spring MVC</div>
+      <div class="point"><div class="point-dot"></div><strong>HandlerMapping</strong> — finds which controller method matches the URL</div>
+      <div class="point"><div class="point-dot"></div><strong>Servlet Lifecycle:</strong> init() → service() → destroy()</div>
+      <div class="point"><div class="point-dot"></div>Spring Boot auto-configures DispatcherServlet — no web.xml needed</div>
+      <div class="point"><div class="point-dot"></div><strong>@RequestMapping, @GetMapping, @PostMapping</strong> — map URLs to controller methods</div>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">Controller — What DispatcherServlet routes to</span>
+      <pre><span class="an">@RestController</span>
+<span class="an">@RequestMapping</span>(<span class="st">"/api/users"</span>)
+<span class="kw">public class</span> <span class="cl">UserController</span> {
+
+    <span class="an">@GetMapping</span>(<span class="st">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cl">ResponseEntity</span>&lt;<span class="cl">User</span>&gt; <span class="mt">getUser</span>(<span class="an">@PathVariable</span> <span class="cl">Long</span> id) {
+        <span class="kw">return</span> <span class="cl">ResponseEntity</span>.<span class="mt">ok</span>(userService.<span class="mt">findById</span>(id));
+    }
+
+    <span class="an">@PostMapping</span>
+    <span class="kw">public</span> <span class="cl">ResponseEntity</span>&lt;<span class="cl">User</span>&gt; <span class="mt">create</span>(<span class="an">@RequestBody</span> <span class="cl">UserDto</span> dto) {
+        <span class="kw">return</span> <span class="cl">ResponseEntity</span>.<span class="mt">status</span>(201).<span class="mt">body</span>(userService.<span class="mt">save</span>(dto));
+    }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 04 SECURITY FILTER -->
+<section class="concept fade" id="filter">
+  <div class="concept-meta">
+    <span class="concept-num">04</span>
+    <h2>Security<br>Filter Chain</h2>
+    <span class="concept-tag">JWT · Auth</span>
+  </div>
+  <div class="concept-body">
+    <p>Spring Security works as a <strong>chain of filters</strong> that intercepts every HTTP request before it reaches your controller. Each filter does one job — authentication, authorization, CORS, CSRF, etc.</p>
+
+    <div class="flow">
+      <div class="flow-box">Request</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">CORS Filter</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">JWT Filter</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Auth Manager</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Controller</div>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">Custom JWT Filter</span>
+      <pre><span class="an">@Component</span>
+<span class="kw">public class</span> <span class="cl">JwtAuthFilter</span> <span class="kw">extends</span> <span class="cl">OncePerRequestFilter</span> {
+
+    <span class="an">@Override</span>
+    <span class="kw">protected void</span> <span class="mt">doFilterInternal</span>(
+            <span class="cl">HttpServletRequest</span> request,
+            <span class="cl">HttpServletResponse</span> response,
+            <span class="cl">FilterChain</span> filterChain) <span class="kw">throws</span> <span class="cl">ServletException</span>, <span class="cl">IOException</span> {
+
+        <span class="cl">String</span> token = <span class="mt">extractToken</span>(request);  <span class="cm">// get from header</span>
+
+        <span class="kw">if</span> (token != <span class="kw">null</span> && jwtUtil.<span class="mt">isValid</span>(token)) {
+            <span class="cm">// set authentication in SecurityContext</span>
+            <span class="cl">UsernamePasswordAuthenticationToken</span> auth =
+                <span class="kw">new</span> <span class="cl">UsernamePasswordAuthenticationToken</span>(
+                    jwtUtil.<span class="mt">getUsername</span>(token), <span class="kw">null</span>, authorities);
+            <span class="cl">SecurityContextHolder</span>.<span class="mt">getContext</span>().<span class="mt">setAuthentication</span>(auth);
+        }
+
+        filterChain.<span class="mt">doFilter</span>(request, response); <span class="cm">// pass to next filter</span>
+    }
+}</pre>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">Security Config — Filter Chain Setup</span>
+      <pre><span class="an">@Configuration</span>
+<span class="an">@EnableWebSecurity</span>
+<span class="kw">public class</span> <span class="cl">SecurityConfig</span> {
+
+    <span class="an">@Bean</span>
+    <span class="kw">public</span> <span class="cl">SecurityFilterChain</span> <span class="mt">filterChain</span>(<span class="cl">HttpSecurity</span> http) <span class="kw">throws</span> <span class="cl">Exception</span> {
+        <span class="kw">return</span> http
+            .<span class="mt">csrf</span>(csrf -> csrf.<span class="mt">disable</span>())
+            .<span class="mt">sessionManagement</span>(s -> s.<span class="mt">sessionCreationPolicy</span>(<span class="cl">STATELESS</span>))
+            .<span class="mt">authorizeHttpRequests</span>(auth -> auth
+                .<span class="mt">requestMatchers</span>(<span class="st">"/api/auth/**"</span>).<span class="mt">permitAll</span>()
+                .<span class="mt">requestMatchers</span>(<span class="st">"/api/admin/**"</span>).<span class="mt">hasRole</span>(<span class="st">"ADMIN"</span>)
+                .<span class="mt">anyRequest</span>().<span class="mt">authenticated</span>()
+            )
+            .<span class="mt">addFilterBefore</span>(jwtFilter, <span class="cl">UsernamePasswordAuthenticationFilter</span>.<span class="kw">class</span>)
+            .<span class="mt">build</span>();
+    }
+}</pre>
+    </div>
+
+    <div class="points">
+      <div class="point"><div class="point-dot"></div><strong>OncePerRequestFilter</strong> — base class ensuring filter runs exactly once per request</div>
+      <div class="point"><div class="point-dot"></div><strong>SecurityContextHolder</strong> — holds the authenticated user for the current thread</div>
+      <div class="point"><div class="point-dot"></div><strong>JWT Flow:</strong> Login → get token → send token in every request header → filter validates it</div>
+      <div class="point"><div class="point-dot"></div><strong>Stateless</strong> — no session stored on server, token carries all user info</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 MICROSERVICES -->
+<section class="concept fade" id="micro">
+  <div class="concept-meta">
+    <span class="concept-num">05</span>
+    <h2>Micro-<br>services</h2>
+    <span class="concept-tag">Architecture</span>
+  </div>
+  <div class="concept-body">
+    <p><strong>Microservices</strong> architecture splits a large application into small, independent services — each handles one business domain, runs in its own process, and communicates over HTTP or messaging.</p>
+
+    <div class="flow">
+      <div class="flow-box">Client</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">API Gateway</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">User Service</div>
+    </div>
+    <div class="flow" style="margin-top:4px">
+      <div class="flow-box" style="opacity:0">Client</div>
+      <div class="flow-arrow" style="opacity:0">→</div>
+      <div class="flow-box" style="opacity:0">API Gateway</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Order Service</div>
+    </div>
+    <div class="flow" style="margin-top:4px;margin-bottom:1.5rem">
+      <div class="flow-box" style="opacity:0">Client</div>
+      <div class="flow-arrow" style="opacity:0">→</div>
+      <div class="flow-box" style="opacity:0">API Gateway</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Payment Service</div>
+    </div>
+
+    <table class="compare-table">
+      <tr><th>Component</th><th>Tool / Library</th><th>Purpose</th></tr>
+      <tr><td>API Gateway</td><td>Spring Cloud Gateway</td><td>Single entry point, routing, auth</td></tr>
+      <tr><td>Service Discovery</td><td>Eureka Server</td><td>Services find each other by name</td></tr>
+      <tr><td>Config Server</td><td>Spring Cloud Config</td><td>Centralized configuration</td></tr>
+      <tr><td>Communication</td><td>Feign Client / RestTemplate</td><td>Service-to-service HTTP calls</td></tr>
+      <tr><td>Messaging</td><td>RabbitMQ / Kafka</td><td>Async event-driven communication</td></tr>
+      <tr><td>Containerization</td><td>Docker + Jenkins</td><td>Package and deploy each service</td></tr>
+    </table>
+
+    <div class="code-block">
+      <span class="code-label">Feign Client — calling another microservice</span>
+      <pre><span class="an">@FeignClient</span>(name = <span class="st">"order-service"</span>)   <span class="cm">// name from Eureka</span>
+<span class="kw">public interface</span> <span class="cl">OrderClient</span> {
+
+    <span class="an">@GetMapping</span>(<span class="st">"/api/orders/user/{userId}"</span>)
+    <span class="cl">List</span>&lt;<span class="cl">Order</span>&gt; <span class="mt">getOrdersByUser</span>(<span class="an">@PathVariable</span> <span class="cl">Long</span> userId);
+}</pre>
+    </div>
+
+    <div class="points">
+      <div class="point"><div class="point-dot"></div><strong>Each service</strong> has its own database, codebase, and deployment pipeline</div>
+      <div class="point"><div class="point-dot"></div><strong>Eureka</strong> — services register themselves; others discover them by name, not IP</div>
+      <div class="point"><div class="point-dot"></div><strong>Circuit Breaker (Resilience4j)</strong> — stops cascading failures when a service is down</div>
+      <div class="point"><div class="point-dot"></div><strong>Docker</strong> — each microservice runs in its own container</div>
+      <div class="point"><div class="point-dot"></div><strong>Jenkins CI/CD</strong> — automated build, test, and deploy pipeline per service</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Vignesh Anbarasu · Java Full Stack Developer</span>
+  <span>Spring Boot Reference · 2026</span>
+  <a href="https://vignesh-anbarasu.github.io">← Portfolio</a>
+</footer>
+
+<script>
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
+},{threshold:0.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.fade').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
